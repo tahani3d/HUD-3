@@ -37,6 +37,11 @@ class HudView(context: Context, private val overlayMode: Boolean = false) : View
         val w = width.toFloat()
         val h = height.toFloat()
         val compact = min(w, h)
+        if (overlayMode) {
+            paint.style = Paint.Style.FILL
+            paint.color = 0xD9050A10.toInt()
+            canvas.drawRoundRect(RectF(8f, 8f, w - 8f, h - 8f), 22f, 22f, paint)
+        }
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f
         paint.color = 0xFF1B3446.toInt()
@@ -45,14 +50,25 @@ class HudView(context: Context, private val overlayMode: Boolean = false) : View
         drawText(canvas, NavState.source, 30f, 64f, 10f, muted, true)
         drawCompass(canvas, w - 76f, 66f, 34f)
         val speed = NavState.speedKmh.coerceAtLeast(0f)
-        drawText(canvas, String.format(Locale.US, "%.0f", speed), w * 0.5f, h * 0.39f, compact * 0.19f, white, true, Paint.Align.CENTER)
-        drawText(canvas, "km/h", w * 0.5f, h * 0.39f + compact * 0.10f, compact * 0.035f, cyan, true, Paint.Align.CENTER)
-        val centerX = w * 0.5f
-        val centerY = h * 0.69f
-        drawTurnArrow(canvas, centerX, centerY - 12f, compact * 0.22f, NavState.turn)
-        drawText(canvas, NavState.distance, centerX, centerY + compact * 0.20f, compact * 0.045f, orange, true, Paint.Align.CENTER)
-        drawText(canvas, NavState.street, w * 0.5f, h - 58f, compact * 0.045f, white, true, Paint.Align.CENTER)
-        drawText(canvas, NavState.instruction, w * 0.5f, h - 30f, compact * 0.032f, muted, false, Paint.Align.CENTER)
+        if (overlayMode) {
+            drawText(canvas, String.format(Locale.US, "%.0f", speed), w * 0.22f, h * 0.48f, compact * 0.18f, white, true, Paint.Align.CENTER)
+            drawText(canvas, "km/h", w * 0.22f, h * 0.48f + compact * 0.10f, compact * 0.035f, cyan, true, Paint.Align.CENTER)
+            val centerX = w * 0.52f
+            val centerY = h * 0.56f
+            drawTurnArrow(canvas, centerX, centerY, compact * 0.17f, NavState.turn)
+            drawText(canvas, NavState.distance, centerX, h * 0.82f, compact * 0.04f, orange, true, Paint.Align.CENTER)
+            drawText(canvas, NavState.street, w * 0.76f, h * 0.48f, compact * 0.045f, white, true, Paint.Align.CENTER)
+            drawText(canvas, NavState.instruction, w * 0.76f, h * 0.62f, compact * 0.032f, muted, false, Paint.Align.CENTER)
+        } else {
+            drawText(canvas, String.format(Locale.US, "%.0f", speed), w * 0.5f, h * 0.39f, compact * 0.19f, white, true, Paint.Align.CENTER)
+            drawText(canvas, "km/h", w * 0.5f, h * 0.39f + compact * 0.10f, compact * 0.035f, cyan, true, Paint.Align.CENTER)
+            val centerX = w * 0.5f
+            val centerY = h * 0.69f
+            drawTurnArrow(canvas, centerX, centerY - 12f, compact * 0.22f, NavState.turn)
+            drawText(canvas, NavState.distance, centerX, centerY + compact * 0.20f, compact * 0.045f, orange, true, Paint.Align.CENTER)
+            drawText(canvas, NavState.street, w * 0.5f, h - 58f, compact * 0.045f, white, true, Paint.Align.CENTER)
+            drawText(canvas, NavState.instruction, w * 0.5f, h - 30f, compact * 0.032f, muted, false, Paint.Align.CENTER)
+        }
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f
         paint.color = if (NavState.hasNavigation) green else muted
