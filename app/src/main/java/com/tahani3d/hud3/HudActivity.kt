@@ -31,6 +31,9 @@ class HudActivity : Activity(), LocationListener, SensorEventListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.statusBarColor = android.graphics.Color.BLACK
         window.navigationBarColor = android.graphics.Color.BLACK
+        val windowParams = window.attributes
+        windowParams.screenBrightness = 1.0f
+        window.attributes = windowParams
         locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         hudView = HudView(this)
