@@ -26,16 +26,14 @@ class NavAccessibilityService : AccessibilityService() {
         }
     }
 
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        ensureOverlay()
-    }
-
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        ensureOverlay()
         if (event == null) return
         val packageName = event.packageName?.toString() ?: return
-        if (!supportedPackages.contains(packageName)) return
+        if (!supportedPackages.contains(packageName)) {
+            removeOverlay()
+            return
+        }
+        ensureOverlay()
         val values = ArrayList<String>()
         event.text?.forEach { values.add(it.toString()) }
         collectVisibleText(rootInActiveWindow, values, 0)
@@ -66,6 +64,15 @@ class NavAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun removeOverlay() {
+        handler.removeCallbacks(refreshOverlay)
+        try {
+            overlayView?.let { windowManager?.removeView(it) }
+        } catch (exception: Exception) {
+        }
+        overlayView = null
+    }
+
     private fun collectVisibleText(node: AccessibilityNodeInfo?, output: MutableList<String>, depth: Int) {
         if (node == null || depth > 14 || output.size > 100) return
         node.text?.toString()?.takeIf { it.isNotBlank() }?.let { output.add(it) }
@@ -76,12 +83,7 @@ class NavAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        handler.removeCallbacks(refreshOverlay)
-        try {
-            overlayView?.let { windowManager?.removeView(it) }
-        } catch (exception: Exception) {
-        }
-        overlayView = null
+        removeOverlay()
         super.onDestroy()
     }
 }
