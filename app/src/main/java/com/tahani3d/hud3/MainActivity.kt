@@ -8,6 +8,8 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import android.provider.Settings
+import android.net.Uri
+import android.os.Build
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
@@ -59,6 +61,10 @@ class MainActivity : Activity(), LocationListener, SensorEventListener {
         status.gravity = Gravity.CENTER
         root.addView(status, LinearLayout.LayoutParams(-1, 52))
         addAction(root, "OPEN HUD DISPLAY") { startActivity(Intent(this, HudActivity::class.java)) }
+        addAction(root, "ALLOW FLOATING HUD OVER MAP") {
+            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName))
+            startActivity(intent)
+        }
         addAction(root, "ENABLE ACCESSIBILITY FOR MAP TEXT") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         addAction(root, "ENABLE NAVIGATION NOTIFICATIONS") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         addAction(root, "LOCATION PERMISSION") { requestLocation() }
