@@ -10,7 +10,7 @@ import android.view.View
 import java.util.Locale
 import kotlin.math.min
 
-class HudView(context: Context) : View(context) {
+class HudView(context: Context, private val overlayMode: Boolean = false) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val cyan = 0xFF43D9F5.toInt()
     private val white = 0xFFF3F7FA.toInt()
@@ -20,7 +20,11 @@ class HudView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawColor(0xFF050A10.toInt())
+        if (overlayMode) {
+            canvas.drawColor(android.graphics.Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR)
+        } else {
+            canvas.drawColor(0xFF050A10.toInt())
+        }
         if (NavState.mirror) {
             canvas.save()
             canvas.scale(-1f, 1f, width / 2f, height / 2f)
