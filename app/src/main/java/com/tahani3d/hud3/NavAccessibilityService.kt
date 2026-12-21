@@ -14,7 +14,12 @@ class NavAccessibilityService : AccessibilityService() {
     private val supportedPackages = setOf(
         "com.google.android.apps.maps",
         "com.baladmaps",
-        "org.rajman.neshan.traffic.tehran.navigator"
+        "ir.balad",
+        "ir.balad.maps",
+        "com.balad",
+        "org.rajman.neshan.traffic.tehran.navigator",
+        "org.rajman.neshan",
+        "ir.neshan"
     )
     private var windowManager: WindowManager? = null
     private var overlayView: HudView? = null
@@ -30,9 +35,7 @@ class NavAccessibilityService : AccessibilityService() {
         if (event == null) return
         val packageName = event.packageName?.toString() ?: return
         if (!supportedPackages.contains(packageName)) {
-            if (packageName != this.packageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                removeOverlay()
-            }
+            if (packageName != this.packageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) removeOverlay()
             return
         }
         ensureOverlay()
@@ -48,44 +51,32 @@ class NavAccessibilityService : AccessibilityService() {
             windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
             overlayView = HudView(this, true)
             val density = resources.displayMetrics.density
-            val height = (250f * density).toInt()
+            val height = (280f * density).toInt()
             val params = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                height,
+                WindowManager.LayoutParams.MATCH_PARENT, height,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
             )
             params.gravity = Gravity.BOTTOM
             windowManager?.addView(overlayView, params)
             handler.post(refreshOverlay)
-        } catch (exception: Exception) {
-            overlayView = null
-        }
+        } catch (exception: Exception) { overlayView = null }
     }
 
     private fun removeOverlay() {
         handler.removeCallbacks(refreshOverlay)
-        try {
-            overlayView?.let { windowManager?.removeView(it) }
-        } catch (exception: Exception) {
-        }
+        try { overlayView?.let { windowManager?.removeView(it) } } catch (exception: Exception) {}
         overlayView = null
     }
 
     private fun collectVisibleText(node: AccessibilityNodeInfo?, output: MutableList<String>, depth: Int) {
-        if (node == null || depth > 14 || output.size > 100) return
+        if (node == null || depth > 18 || output.size > 180) return
         node.text?.toString()?.takeIf { it.isNotBlank() }?.let { output.add(it) }
         node.contentDescription?.toString()?.takeIf { it.isNotBlank() }?.let { output.add(it) }
         for (index in 0 until node.childCount) collectVisibleText(node.getChild(index), output, depth + 1)
     }
 
     override fun onInterrupt() {}
-
-    override fun onDestroy() {
-        removeOverlay()
-        super.onDestroy()
-    }
+    override fun onDestroy() { removeOverlay(); super.onDestroy() }
 }
