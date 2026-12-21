@@ -5,7 +5,11 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
 class NavAccessibilityService : AccessibilityService() {
-    private val supportedPackages = setOf("com.google.android.apps.maps", "com.balad.android", "com.neshan.maps")
+    private val supportedPackages = setOf(
+        "com.google.android.apps.maps",
+        "com.baladmaps",
+        "org.rajman.neshan.traffic.tehran.navigator"
+    )
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
