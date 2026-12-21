@@ -141,7 +141,8 @@ class HudView(context: Context, private val overlayMode: Boolean = false) : View
         textPaint.color = color
         textPaint.textSize = size.coerceAtLeast(10f)
         textPaint.typeface = if (bold) android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD) else android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
-        val maxWidth = (width * 0.82f).toInt().coerceAtLeast(1)
+        val widthRatio = if (align == Paint.Align.CENTER && (x < width * 0.32f || x > width * 0.68f)) 0.38f else 0.82f
+        val maxWidth = (width * widthRatio).toInt().coerceAtLeast(1)
         val layout = StaticLayout.Builder.obtain(displayText, 0, displayText.length, textPaint, maxWidth)
             .setAlignment(if (align == Paint.Align.CENTER) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
             .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL)
