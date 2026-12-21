@@ -5,6 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
+import android.text.TextPaint
 import android.view.MotionEvent
 import android.view.View
 import java.util.Locale
@@ -131,12 +135,23 @@ class HudView(context: Context, private val overlayMode: Boolean = false) : View
     }
 
     private fun drawText(canvas: Canvas, text: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean, align: Paint.Align = Paint.Align.LEFT) {
-        paint.style = Paint.Style.FILL
-        paint.color = color
-        paint.textSize = size.coerceAtLeast(10f)
-        paint.typeface = if (bold) android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD) else android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
-        paint.textAlign = align
-        canvas.drawText(text.take(90), x, y, paint)
+        val displayText = text.take(90)
+        if (displayText.isEmpty()) return
+        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
+        textPaint.color = color
+        textPaint.textSize = size.coerceAtLeast(10f)
+        textPaint.typeface = if (bold) android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD) else android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+        val maxWidth = (width * 0.82f).toInt().coerceAtLeast(1)
+        val layout = StaticLayout.Builder.obtain(displayText, 0, displayText.length, textPaint, maxWidth)
+            .setAlignment(if (align == Paint.Align.CENTER) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
+            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL)
+            .setIncludePad(false)
+            .build()
+        val drawX = if (align == Paint.Align.CENTER) x - maxWidth / 2f else x
+        canvas.save()
+        canvas.translate(drawX, y - layout.getLineBaseline(0))
+        layout.draw(canvas)
+        canvas.restore()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
