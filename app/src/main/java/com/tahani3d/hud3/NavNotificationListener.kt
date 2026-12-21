@@ -4,7 +4,11 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
 class NavNotificationListener : NotificationListenerService() {
-    private val supportedPackages = setOf("com.google.android.apps.maps", "com.balad.android", "com.neshan.maps")
+    private val supportedPackages = setOf(
+        "com.google.android.apps.maps",
+        "com.baladmaps",
+        "org.rajman.neshan.traffic.tehran.navigator"
+    )
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null || !supportedPackages.contains(sbn.packageName)) return
