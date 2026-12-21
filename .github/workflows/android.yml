@@ -20,11 +20,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - name: Upload APK
+      - name: Build versioned APK
+        run: |
+          gradle --no-daemon assembleDebug -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/NaviHUD-1.0.${{ github.run_number }}-build${{ github.run_number }}.apk"
+      - name: Upload versioned APK
         uses: actions/upload-artifact@v4
         with:
-          name: HUD3-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: NaviHUD-v1.0.${{ github.run_number }}-build${{ github.run_number }}
+          path: dist/*.apk
           if-no-files-found: error
