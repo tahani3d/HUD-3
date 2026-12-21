@@ -30,7 +30,9 @@ class NavAccessibilityService : AccessibilityService() {
         if (event == null) return
         val packageName = event.packageName?.toString() ?: return
         if (!supportedPackages.contains(packageName)) {
-            removeOverlay()
+            if (packageName != this.packageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                removeOverlay()
+            }
             return
         }
         ensureOverlay()
