@@ -6,17 +6,27 @@ Independent Android navigation HUD inspired by the configurable dashboard approa
 
 - Native Android/Kotlin project.
 - GPS speed and device heading.
-- Separate HUD activity that keeps Android system navigation controls available.
+- Separate HUD activity with Android system navigation controls preserved.
+- Optional transparent floating HUD panel over the active map app.
 - Full-display mirror mode.
-- Opt-in accessibility and notification capture for Google Maps, Balad, and Neshan.
+- Persian and English text layout support.
+- User-enabled accessibility and notification capture for Google Maps, Balad, and Neshan.
 - GitHub Actions debug APK build.
+
+## First-time setup
+
+1. Grant location permission.
+2. Allow the floating HUD display permission if you want the panel over the map.
+3. Enable HUD3 under Android Accessibility settings.
+4. Optionally enable notification access for map navigation alerts.
+5. Open Balad, Neshan, or Google Maps and start navigation.
+
+The floating panel is hosted by the enabled accessibility service so the map app can remain in the foreground while HUD3 reads its visible navigation elements.
 
 ## Navigation data limitations
 
-HUD3 does not access private internal APIs of third-party navigation apps. Navigation text is collected only through Android accessibility and notification mechanisms after the user explicitly enables those permissions. Availability and wording vary by app version, device, locale, and visible navigation state. The parser is an initial foundation and must be validated against real Balad and Neshan navigation screens before claiming complete compatibility.
+HUD3 does not access private internal APIs of third-party navigation apps. Navigation text is collected only through Android accessibility and notification mechanisms after the user explicitly enables those permissions. Availability and wording vary by app version, device, locale, and visible navigation state. The current parser is an initial implementation and must be validated against real Balad and Neshan navigation screens before claiming complete compatibility.
 
 ## Build
 
-Run `gradle assembleDebug`. The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
-
-Every push to `main` and manual workflow dispatch builds and uploads the debug APK as a GitHub Actions artifact.
+GitHub Actions builds a debug APK on pushes to `main` and supports manual workflow dispatch. The artifact is named `HUD3-debug-apk`.
