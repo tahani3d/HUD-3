@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">HUD3</string>
+    <string name="accessibility_description">Reads visible navigation instructions from supported map apps when enabled by the user.</string>
+</resources>
