@@ -43,34 +43,34 @@ class MainActivity : Activity(), LocationListener, SensorEventListener {
         root.setBackgroundColor(android.graphics.Color.rgb(9, 14, 22))
         root.gravity = Gravity.CENTER_HORIZONTAL
         val title = TextView(this)
-        title.text = "HUD3"
+        title.text = "ناوی هاد"
         title.textSize = 34f
         title.setTextColor(android.graphics.Color.WHITE)
         title.gravity = Gravity.CENTER
         root.addView(title, LinearLayout.LayoutParams(-1, 72))
         val subtitle = TextView(this)
-        subtitle.text = "Navigation heads-up display"
+        subtitle.text = "نمایشگر هوشمند مسیر"
         subtitle.textSize = 15f
         subtitle.setTextColor(0xFF9BAFC4.toInt())
         subtitle.gravity = Gravity.CENTER
         root.addView(subtitle, LinearLayout.LayoutParams(-1, 36))
         status = TextView(this)
-        status.text = "GPS: waiting for permission"
+        status.text = "در انتظار دریافت موقعیت"
         status.textSize = 14f
         status.setTextColor(0xFF5CE0B5.toInt())
         status.gravity = Gravity.CENTER
         root.addView(status, LinearLayout.LayoutParams(-1, 52))
-        addAction(root, "OPEN HUD DISPLAY") { startActivity(Intent(this, HudActivity::class.java)) }
-        addAction(root, "ALLOW FLOATING HUD OVER MAP") {
+        addAction(root, "نمایشگر مسیر") { startActivity(Intent(this, HudActivity::class.java)) }
+        addAction(root, "فعال‌سازی نمایش روی نقشه") {
             val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName))
             startActivity(intent)
         }
-        addAction(root, "ENABLE ACCESSIBILITY FOR MAP TEXT") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        addAction(root, "ENABLE NAVIGATION NOTIFICATIONS") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-        addAction(root, "LOCATION PERMISSION") { requestLocation() }
-        addAction(root, "MIRROR: ON / OFF") {
+        addAction(root, "فعال‌سازی خواندن اطلاعات نقشه") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        addAction(root, "فعال‌سازی اعلان‌های مسیریابی") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        addAction(root, "دسترسی موقعیت مکانی") { requestLocation() }
+        addAction(root, "تغییر حالت آینه‌ای") {
             NavState.mirror = !NavState.mirror
-            Toast.makeText(this, if (NavState.mirror) "Mirror enabled" else "Mirror disabled", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (NavState.mirror) "نمایش آینه‌ای فعال شد" else "نمایش آینه‌ای غیرفعال شد", Toast.LENGTH_SHORT).show()
         }
         setContentView(root)
     }
@@ -92,9 +92,9 @@ class MainActivity : Activity(), LocationListener, SensorEventListener {
         }
         try {
             locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500L, 0.5f, this)
-            status.text = "GPS active - Map capture requires user permission"
+            status.text = "موقعیت مکانی فعال است"
         } catch (exception: Exception) {
-            status.text = "GPS unavailable"
+            status.text = "موقعیت مکانی در دسترس نیست"
         }
     }
 
@@ -106,7 +106,7 @@ class MainActivity : Activity(), LocationListener, SensorEventListener {
     override fun onLocationChanged(location: Location) {
         NavState.speedKmh = location.speed * 3.6f
         if (location.hasBearing()) NavState.bearing = location.bearing
-        status.text = "GPS active - " + String.format("%.0f", NavState.speedKmh) + " km/h"
+        status.text = "موقعیت مکانی فعال است"
     }
 
     override fun onProviderEnabled(provider: String) {}
