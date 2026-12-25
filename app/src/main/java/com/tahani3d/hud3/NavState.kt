@@ -15,7 +15,8 @@ object NavState {
     private val lock = Any()
 
     private val persianPattern = Regex("[\\u0600-\\u06FF]")
-    private val noisePattern = Regex("(?i)(مسیریابی|راهنمای مسیر|مستقیم|به چپ|به راست|از چپ|از راست|دور بزن|دوربرگردان|میدان|خروجی|کیلومتر|متر دیگر|دقیقه|رسیدن|جستجو|تنظیمات|مسیرهای جایگزین|ترافیک|موقعیت فعلی|شروع|توقف|ادامه|سرعت|مقصد|زمان|باقی مانده|GPS)")
+    private val noisePattern = Regex("(?i)(مسیریابی|راهنمای مسیر|جستجو|تنظیمات|مسیرهای جایگزین|ترافیک|موقعیت فعلی|شروع|توقف|ادامه|سرعت|مقصد|زمان|GPS)")
+    private val instructionPattern = Regex("(مستقیم|به چپ|به راست|از چپ|از راست|دور بزنید|دور بزن|دوربرگردان|بپیچید|بپیچ|وارد شوید|خروجی|کیلومتر|متر|دقیقه|دیگر|بعد)")
     private val roadLabels = listOf("خیابان", "بلوار", "کوچه", "بزرگراه", "آزادراه", "جاده", "میدان", "کمربندی", "اتوبان")
 
     fun updateNavigation(texts: List<String>, packageName: String) {
@@ -29,12 +30,16 @@ object NavState {
                 it.contains("چپ") || it.contains("راست") || it.contains("مستقیم") ||
                     it.contains("دور بزن") || it.contains("میدان") || it.contains("دوربرگردان")
             }
-            val candidates = clean.filter { candidate ->
+            val candidates = clean.map { candidate ->
+                candidate.replace(instructionPattern, " ")
+                    .replace(Regex("[0-9۰-۹]+"), " ")
+                    .replace(Regex("\\s+"), " ")
+                    .trim(' ', '،', ',', '-', '؛', ';', ':')
+            }.filter { candidate ->
                 persianPattern.containsMatchIn(candidate) &&
                     candidate.length in 3..55 &&
                     candidate.count { it in '\u0600'..'\u06FF' } >= 3 &&
                     !noisePattern.containsMatchIn(candidate) &&
-                    !candidate.any { it.isDigit() } &&
                     candidate != directionValue
             }
             val streetValue = candidates.maxByOrNull { streetScore(it) }
@@ -70,9 +75,9 @@ object NavState {
     private fun classifyTurn(text: String): String {
         return when {
             text.contains("دور بزن") || text.contains("دوربرگردان") -> "UTURN"
+            text.contains("میدان") -> "ROUNDABOUT"
             text.contains("چپ") -> "LEFT"
             text.contains("راست") -> "RIGHT"
-            text.contains("میدان") -> "ROUNDABOUT"
             else -> "STRAIGHT"
         }
     }
