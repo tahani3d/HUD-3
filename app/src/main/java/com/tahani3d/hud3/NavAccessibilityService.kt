@@ -41,8 +41,12 @@ class NavAccessibilityService : AccessibilityService() {
         ensureOverlay()
         val values = ArrayList<String>()
         event.text?.forEach { values.add(it.toString()) }
+        collectVisibleText(event.source, values, 0)
         collectVisibleText(rootInActiveWindow, values, 0)
-        NavState.updateNavigation(values, packageName)
+        windows?.forEach { window ->
+            collectVisibleText(window.root, values, 0)
+        }
+        NavState.updateNavigation(values.distinct(), packageName)
     }
 
     private fun ensureOverlay() {
