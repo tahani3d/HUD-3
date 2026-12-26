@@ -8,8 +8,6 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import android.provider.Settings
-import android.net.Uri
-import android.os.Build
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
@@ -60,13 +58,15 @@ class MainActivity : Activity(), LocationListener, SensorEventListener {
         status.setTextColor(0xFF5CE0B5.toInt())
         status.gravity = Gravity.CENTER
         root.addView(status, LinearLayout.LayoutParams(-1, 52))
-        addAction(root, "نمایشگر مسیر") { startActivity(Intent(this, HudActivity::class.java)) }
-        addAction(root, "فعال‌سازی نمایش روی نقشه") {
-            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName))
-            startActivity(intent)
+        addAction(root, "نمایشگر مسیر") {
+            startActivity(Intent(this, HudActivity::class.java))
         }
-        addAction(root, "فعال‌سازی خواندن اطلاعات نقشه") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        addAction(root, "فعال‌سازی اعلان‌های مسیریابی") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        addAction(root, "فعال‌سازی خواندن اطلاعات نقشه") {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        addAction(root, "فعال‌سازی اعلان‌های مسیریابی") {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
         addAction(root, "دسترسی موقعیت مکانی") { requestLocation() }
         addAction(root, "تغییر حالت آینه‌ای") {
             NavState.mirror = !NavState.mirror
@@ -116,15 +116,17 @@ class MainActivity : Activity(), LocationListener, SensorEventListener {
 
     override fun onResume() {
         super.onResume()
-        sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        if (::sensorManager.isInitialized) {
+            sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)?.let {
+                sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+            }
         }
         if (::locationManager.isInitialized && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) requestLocation()
     }
 
     override fun onPause() {
         super.onPause()
-        sensorManager.unregisterListener(this)
+        if (::sensorManager.isInitialized) sensorManager.unregisterListener(this)
         if (::locationManager.isInitialized) locationManager.removeUpdates(this)
     }
 
