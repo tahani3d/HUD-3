@@ -8,6 +8,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import android.provider.Settings
+import android.net.Uri
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
@@ -60,6 +61,14 @@ class MainActivity : Activity(), LocationListener, SensorEventListener {
         root.addView(status, LinearLayout.LayoutParams(-1, 52))
         addAction(root, "نمایشگر مسیر") {
             startActivity(Intent(this, HudActivity::class.java))
+        }
+        addAction(root, "فعال‌سازی نمایش روی نقشه") {
+            if (!Settings.canDrawOverlays(this)) {
+                val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName))
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "نمایش شناور فعال است", Toast.LENGTH_SHORT).show()
+            }
         }
         addAction(root, "فعال‌سازی خواندن اطلاعات نقشه") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
